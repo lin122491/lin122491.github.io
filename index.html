@@ -158,6 +158,43 @@
         .mc-pron{background:#372C52;} .mc-match{background:#1D3D3B;}
         .mod-card span{color:var(--ink-soft);}
       }
+      /* ---------- 拼字 / 手寫 ---------- */
+      .mc-spell{background:#FFF6DC;} .mc-spell .ic{background:#FFE9A8;color:#B97E0B;}
+      .mc-write{background:#FDE3EC;} .mc-write .ic{background:#FBC9DA;color:#C2437C;}
+      @media (prefers-color-scheme: dark){
+        .mc-spell{background:#4A3A17;} .mc-write{background:#462A44;}
+      }
+      .jt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px;}
+      .jtile{
+        border:2.5px solid var(--line);background:var(--card);border-radius:18px;padding:9px 2px 7px;cursor:pointer;
+        font:inherit;color:var(--ink);text-align:center;min-height:74px;box-shadow:var(--shadow-sm);
+      }
+      .jtile:active{transform:scale(.95);}
+      .jtile .jt-ch{display:block;font-size:27px;font-weight:900;line-height:1.15;}
+      .jtile .jt-rom{display:block;font-size:12px;color:var(--peach);font-weight:800;}
+      .jtile.used{opacity:.22;pointer-events:none;}
+      .sora-line{text-align:center;color:var(--lav);font-size:13.5px;font-weight:700;margin-top:2px;min-height:18px;}
+      .flash .sora{font-size:14px;color:var(--lav);font-weight:700;}
+      .tile small.tile-sora{color:var(--lav);}
+      .build-word{font-size:42px;font-weight:900;min-height:54px;margin-top:8px;letter-spacing:1px;}
+      .build-rom{color:var(--ink-soft);font-weight:700;min-height:20px;font-size:13.5px;}
+      .wtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+      .wtab{
+        border:2px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:999px;
+        padding:8px 15px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:40px;
+      }
+      .wtab.on{background:var(--grad-pink);color:#fff;border-color:transparent;box-shadow:var(--shadow-sm);}
+      .write-ref{
+        width:76px;height:76px;border-radius:20px;background:var(--pink-bg);color:var(--pink);
+        display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;flex:0 0 auto;
+      }
+      .write-pad{margin-top:12px;border:2px dashed var(--pink-soft);border-radius:20px;overflow:hidden;background:var(--card-soft);}
+      .write-pad canvas{display:block;width:100%;height:auto;touch-action:none;}
+      .jamo-chart{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:9px;}
+      .jcell{border:2px solid var(--line);background:var(--card-soft);border-radius:14px;padding:7px 2px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);min-height:52px;}
+      .jcell:active{transform:scale(.95);}
+      .jcell b{display:block;font-size:20px;line-height:1.2;}
+      .jcell span{font-size:11px;color:var(--peach);font-weight:800;}
       /* ---------- 子頁頂欄 ---------- */
       .subhead{display:flex;align-items:center;gap:10px;margin:4px 0 14px;}
       .back-btn{
@@ -437,6 +474,16 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg></span>
           <b>發音練習</b><span>聽老師示範 → 錄自己的<br/>回放比對，唸完打勾</span>
         </button>
+        <button class="mod-card mc-spell" data-goto="spell">
+          <span class="go">›</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>
+          <b>拼字練習</b><span>點字母積木拼出單字<br/>每塊積木都標羅馬拼音</span>
+        </button>
+        <button class="mod-card mc-write" data-goto="write">
+          <span class="go">›</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
+          <b>手寫練習</b><span>照著範字用手指描寫<br/>字母、音節都附拼音對照</span>
+        </button>
         <button class="mod-card mc-match" data-goto="match">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7-7.1l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7 7.1l1.7-1.7"/></svg></span>
           <b>連線配對</b><span>韓文和中文配對的計時小遊戲，練反應、複習單字</span>
@@ -475,6 +522,7 @@
         <div class="progress"><i id="wqBar" style="width:0%"></i></div>
         <div class="q-sub" id="wqStep"></div>
         <div class="q-ko" id="wqKo"></div>
+        <div class="sora-line" id="wqSora"></div>
         <div class="q-sub">選出正確的中文意思</div>
         <div class="opts" id="wqOpts"></div>
         <div class="feedback" id="wqFb"></div>
@@ -587,6 +635,82 @@
       </div>
     </section>
 
+    <!-- ================= 拼字 ================= -->
+    <section class="view" id="view-spell">
+      <div class="subhead">
+        <button class="back-btn" data-goto="home" aria-label="回首頁"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div><h2>拼字練習</h2><p>韓文字是拼出來的：子音＋母音，一塊一塊組起來</p></div>
+      </div>
+      <div id="spellIntro" class="card" style="padding:18px;text-align:center;">
+        <div style="font-size:17px;font-weight:900;">用字母積木拼出 5 個單字</div>
+        <p class="muted">看著中文意思和整字的羅馬拼音，照順序點下面的字母積木。每一塊積木上都有韓文字母和它的羅馬拼音（例如 ㄱ = g、ㅏ = a），還不認識字母也能對照著拼。拼錯了可以退一格重來。</p>
+        <button class="btn" id="btnSpellStart">開始拼字</button>
+      </div>
+      <div id="spellPlay" class="hidden">
+        <div class="progress"><i id="spellBar" style="width:0%"></i></div>
+        <div class="q-sub" id="spellStep"></div>
+        <div class="card" style="padding:16px;text-align:center;">
+          <div class="muted">拼出這個單字</div>
+          <div style="font-size:24px;font-weight:900;margin-top:2px;" id="spellZh"></div>
+          <div style="color:var(--peach);font-weight:700;font-size:15px;" id="spellRom"></div>
+          <div class="sora-line" id="spellSora"></div>
+          <button class="mini-btn" id="btnSpellSpeak" style="margin-top:8px;">聽正確發音</button>
+          <div class="build-word" id="spellBuilt">＿</div>
+          <div class="build-rom" id="spellBuiltRom"></div>
+        </div>
+        <div class="jt-grid" id="spellTiles"></div>
+        <div class="feedback" id="spellFb"></div>
+        <div class="row-btns">
+          <button class="btn ghost" id="btnSpellBack">退一格</button>
+          <button class="btn" id="btnSpellCheck" disabled>檢查答案</button>
+        </div>
+        <button class="btn hidden" id="btnSpellNext" style="width:100%;margin-top:12px;">下一個單字</button>
+      </div>
+    </section>
+
+    <!-- ================= 手寫 ================= -->
+    <section class="view" id="view-write">
+      <div class="subhead">
+        <button class="back-btn" data-goto="home" aria-label="回首頁"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div><h2>手寫練習</h2><p>照著淡淡的範字，用手指一筆一筆慢慢寫</p></div>
+      </div>
+      <div class="wtabs" id="writeTabs">
+        <button class="wtab on" data-wmode="jung">母音</button>
+        <button class="wtab" data-wmode="cho">子音</button>
+        <button class="wtab" data-wmode="syl">音節</button>
+      </div>
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="write-ref" id="writeRef">ㅏ</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:900;font-size:19px;" id="writeRom">a</div>
+            <div class="muted" id="writeHint"></div>
+            <button class="mini-btn" id="btnWriteSpeak" style="margin-top:7px;">聽發音</button>
+          </div>
+          <span class="chip mint" id="writeProg"></span>
+        </div>
+        <div class="write-pad"><canvas id="writeCanvas" width="640" height="640"></canvas></div>
+        <div class="row-btns">
+          <button class="btn ghost" id="btnWriteUndo">復原一筆</button>
+          <button class="btn ghost" id="btnWriteClear">清除重寫</button>
+          <button class="btn sky" id="btnWriteDone">我寫好了</button>
+        </div>
+        <div class="row-btns">
+          <button class="btn ghost" id="btnWritePrev">上一個</button>
+          <button class="btn ghost" id="btnWriteNext">下一個</button>
+        </div>
+      </div>
+      <button class="btn mint" id="btnWriteFinish" style="width:100%;margin-top:12px;" disabled>完成這次手寫練習</button>
+      <h2 class="sec"><span class="dot"></span>字母對照表</h2>
+      <div class="card" style="padding:14px 16px 16px;">
+        <b style="font-size:14.5px;">子音（點一下聽它和 ㅏ 的發音）</b>
+        <div class="jamo-chart" id="chartCho"></div>
+        <b style="font-size:14.5px;display:block;margin-top:14px;">母音（點一下聽發音）</b>
+        <div class="jamo-chart" id="chartJung"></div>
+        <p class="muted" style="margin:12px 0 0;">每個字母下面就是它的羅馬拼音。子音放在字尾時唸法會稍微不同（例如 ㄱ 在字尾唸 k），拼字練習裡積木會直接標出字尾的唸法。</p>
+      </div>
+    </section>
+
     <!-- ================= 學習歷程 ================= -->
     <section class="view" id="view-records">
       <div class="subhead">
@@ -612,6 +736,8 @@
           <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3EC6A7;margin-right:4px;"></i>情境</span>
           <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#9B7EDE;margin-right:4px;"></i>發音</span>
           <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22A8A0;margin-right:4px;"></i>配對</span>
+          <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#D9930D;margin-right:4px;"></i>拼字</span>
+          <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#E75480;margin-right:4px;"></i>手寫</span>
           <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF6B9D;margin-right:4px;"></i>小考</span>
         </div>
       </div>
@@ -762,6 +888,34 @@ var WORD_THEMES = [
 ];
 var ALL_WORDS = [];
 WORD_THEMES.forEach(function(t){ t.words.forEach(function(w){ ALL_WORDS.push(w); }); });
+/* 空耳：用中文諧音幫忙記發音，只是輔助，還是要以羅馬拼音和老師的發音為準 */
+var SORA = {
+  "안녕하세요":"安妞哈誰唷",
+  "감사합니다":"康撒哈咪達",
+  "죄송합니다":"揪欸松哈咪達",
+  "네":"內",
+  "아니요":"阿尼唷",
+  "안녕히 가세요":"安妞喜 卡誰唷",
+  "처음 뵙겠습니다":"邱恩 潑給思咪達",
+  "잘 부탁드립니다":"加兒 噗他得里咪達",
+  "물":"木兒",
+  "밥":"帕普",
+  "김치":"金七",
+  "불고기":"噗勾給",
+  "맛있어요":"馬西搜唷",
+  "메뉴판":"妹妞判",
+  "계산서":"給三搜",
+  "맵다":"妹普達",
+  "공항":"空航",
+  "지하철":"幾哈竅兒",
+  "호텔":"齁帖兒",
+  "지도":"幾都",
+  "왼쪽":"彎啾",
+  "오른쪽":"歐潤啾",
+  "표":"批唷",
+  "여권":"唷滾"
+};
+ALL_WORDS.forEach(function(w){ w.sora = SORA[w.ko] || ""; });
 
 var DIALOGUES = [
   { id:"cafe", title:"在咖啡廳點餐", place:"首爾的咖啡廳", lines:[
@@ -1034,6 +1188,8 @@ var MODULE_META = {
   scenario:{name:"情境練習", color:"#3EC6A7", bg:"#E4F7EC"},
   pron:{name:"發音練習", color:"#9B7EDE", bg:"#F1EAFB"},
   match:{name:"連線配對", color:"#22A8A0", bg:"#E0F5F3"},
+  spell:{name:"拼字練習", color:"#D9930D", bg:"#FFF3D1"},
+  write:{name:"手寫練習", color:"#E75480", bg:"#FDE3EC"},
   quiz:{name:"隨堂小考", color:"#FF6B9D", bg:"#FFE9F0"}
 };
 function streakDays(){
@@ -1052,7 +1208,7 @@ function refreshHomeStats(){
   $("todayHint").textContent = today===0 ? "還沒開始今天的第一課，加油！" : (today>=3 ? "今日目標達成了，你超棒的！" : "已經練習 "+today+" 次，再 "+(3-today)+" 次就達成今日目標！");
   $("statTotal").textContent = records.length;
   $("statStreak").textContent = streakDays();
-  var qs = records.filter(function(r){ return r.module==="quiz"||r.module==="words"||r.module==="dialogue"||r.module==="scenario"; });
+  var qs = records.filter(function(r){ return r.module==="quiz"||r.module==="words"||r.module==="dialogue"||r.module==="scenario"||r.module==="spell"; });
   if(qs.length){
     var sum=0; qs.forEach(function(r){ sum += r.total? (r.score/r.total):0; });
     $("statAvg").textContent = Math.round(sum/qs.length*100)+"%";
@@ -1132,7 +1288,9 @@ function maybePopQuiz(){
 function openPopQuiz(){
   pqCurrent = POP_QUIZ[Math.floor(Math.random()*POP_QUIZ.length)];
   $("pqQ").textContent = pqCurrent.q;
-  $("pqSub").textContent = pqCurrent.sub;
+  var pqSubText = pqCurrent.sub;
+  ALL_WORDS.forEach(function(w){ if(w.sora && pqCurrent.q.indexOf(w.ko)>=0) pqSubText += "（空耳："+w.sora+"）"; });
+  $("pqSub").textContent = pqSubText;
   $("pqFb").className = "feedback"; $("pqFb").innerHTML = "";
   $("btnPqClose").classList.add("hidden");
   var box = $("pqOpts"); box.innerHTML = "";
@@ -1178,9 +1336,9 @@ function renderFlash(){
   var w = WORD_THEMES[wTheme].words[wIdx];
   var c = $("flashCard");
   if(!wFlipped){
-    c.innerHTML = '<div class="ko">'+esc(w.ko)+'</div><div class="rom">'+esc(w.rom)+'</div><div class="hint">點卡片看中文意思</div>';
+    c.innerHTML = '<div class="ko">'+esc(w.ko)+'</div><div class="rom">'+esc(w.rom)+'</div>'+(w.sora?'<div class="sora">空耳：'+esc(w.sora)+'</div>':'')+'<div class="hint">點卡片看中文意思</div>';
   } else {
-    c.innerHTML = '<div class="zh">'+esc(w.zh)+'</div><div class="rom">'+esc(w.ko)+' · '+esc(w.rom)+'</div><div class="hint">點卡片翻回韓文</div>';
+    c.innerHTML = '<div class="zh">'+esc(w.zh)+'</div><div class="rom">'+esc(w.ko)+' · '+esc(w.rom)+'</div>'+(w.sora?'<div class="sora">空耳：'+esc(w.sora)+'</div>':'')+'<div class="hint">點卡片翻回韓文</div>';
   }
   var d = $("flashDots"); d.innerHTML = "";
   WORD_THEMES[wTheme].words.forEach(function(_, i){
@@ -1201,6 +1359,7 @@ function renderWq(){
   $("wqBar").style.width = (wq.i/wq.list.length*100)+"%";
   $("wqStep").textContent = "第 "+(wq.i+1)+" 題 / 共 "+wq.list.length+" 題";
   $("wqKo").textContent = w.ko;
+  $("wqSora").textContent = w.sora ? "空耳："+w.sora+"（諧音幫忙記，正確發音聽老師唸）" : "";
   $("wqFb").className="feedback"; $("wqFb").innerHTML="";
   $("btnWqNext").classList.add("hidden");
   speak(w.ko, null, null);
@@ -1215,12 +1374,12 @@ function renderWq(){
       var fb = $("wqFb");
       if(o.zh===w.zh){
         b.classList.add("right"); wq.score++;
-        fb.className="feedback show good"; fb.innerHTML="<b>答對了！</b>「"+esc(w.ko)+"」就是"+esc(w.zh)+"，唸一次記得更牢："+esc(w.rom)+"。";
+        fb.className="feedback show good"; fb.innerHTML="<b>答對了！</b>「"+esc(w.ko)+"」就是"+esc(w.zh)+"，唸一次記得更牢："+esc(w.rom)+(w.sora?"，空耳是「"+esc(w.sora)+"」":"")+"。";
         teacherReact("happy");
       } else {
         b.classList.add("wrong");
         box.querySelectorAll(".opt").forEach(function(x){ if(x.textContent.indexOf(w.zh)>=0) x.classList.add("right"); });
-        fb.className="feedback show bad"; fb.innerHTML="<b>差一點！</b>「"+esc(w.ko)+"」是"+esc(w.zh)+"，你選的是"+esc(o.zh)+"。跟著唸一次："+esc(w.rom)+"。";
+        fb.className="feedback show bad"; fb.innerHTML="<b>差一點！</b>「"+esc(w.ko)+"」是"+esc(w.zh)+"，你選的是"+esc(o.zh)+"。跟著唸一次："+esc(w.rom)+(w.sora?"，空耳是「"+esc(w.sora)+"」":"")+"。";
       }
       $("btnWqNext").classList.remove("hidden");
       $("btnWqNext").textContent = wq.i===wq.list.length-1 ? "看成績" : "下一題";
@@ -1469,12 +1628,12 @@ $("btnMatchStart").addEventListener("click", function(){
   match.timer = setInterval(function(){ match.sec++; $("matchTime").textContent = match.sec; }, 1000);
   var picked = shuffle(ALL_WORDS).slice(0,8);
   var tiles = [];
-  picked.forEach(function(w){ tiles.push({type:"ko", key:w.ko, label:w.ko, rom:w.rom}); tiles.push({type:"zh", key:w.ko, label:w.zh}); });
+  picked.forEach(function(w){ tiles.push({type:"ko", key:w.ko, label:w.ko, rom:w.rom, sora:w.sora}); tiles.push({type:"zh", key:w.ko, label:w.zh}); });
   tiles = shuffle(tiles);
   var grid = $("matchGrid"); grid.innerHTML = "";
   tiles.forEach(function(t){
     var b = document.createElement("button"); b.className="tile";
-    b.innerHTML = esc(t.label) + (t.type==="ko" ? '<small>'+esc(t.rom)+'</small>' : '');
+    b.innerHTML = esc(t.label) + (t.type==="ko" ? '<small>'+esc(t.rom)+'</small>'+(t.sora?'<small class="tile-sora">空耳 '+esc(t.sora)+'</small>':'') : '');
     b.addEventListener("click", function(){
       if(b.classList.contains("hit")) return;
       if(!match.sel){ match.sel = {el:b, t:t}; b.classList.add("sel"); if(t.type==="ko") speak(t.label, null, null); return; }
@@ -1624,6 +1783,299 @@ if("speechSynthesis" in window){
   loadVoices();
   speechSynthesis.onvoiceschanged = loadVoices;
 }
+</script>
+
+<script>
+"use strict";
+/* ================= 韓文字母表（子音 / 母音 / 收尾音，附羅馬拼音） ================= */
+var JAMO_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split("");
+var JAMO_CHO_ROM = ["g","kk","n","d","tt","r","m","b","pp","s","ss","ng","j","jj","ch","k","t","p","h"];
+var JAMO_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ".split("");
+var JAMO_JUNG_ROM = ["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+var JAMO_JONG = "ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ".split("");
+var JAMO_JONG_ROM = ["k","k","k","n","n","n","t","l","l","l","l","l","l","l","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+function sylChar(cho, jung, jong){ return String.fromCharCode(0xAC00 + (cho*21 + jung)*28 + (jong||0)); }
+function decomposeSyllable(ch){
+  var code = ch.charCodeAt(0) - 0xAC00;
+  if(code < 0 || code > 11171) return null;
+  return { cho: Math.floor(code/588), jung: Math.floor((code % 588)/28), jong: code % 28 };
+}
+function decomposeWord(ko){
+  var groups = [];
+  for(var i=0;i<ko.length;i++){
+    var d = decomposeSyllable(ko.charAt(i));
+    if(!d) continue;
+    var g = [
+      {type:"cho", idx:d.cho, ch:JAMO_CHO[d.cho], rom:JAMO_CHO_ROM[d.cho]},
+      {type:"jung", idx:d.jung, ch:JAMO_JUNG[d.jung], rom:JAMO_JUNG_ROM[d.jung]}
+    ];
+    if(d.jong > 0) g.push({type:"jong", idx:d.jong, ch:JAMO_JONG[d.jong-1], rom:JAMO_JONG_ROM[d.jong-1]});
+    groups.push(g);
+  }
+  return groups;
+}
+
+/* ================= 拼字練習 ================= */
+var SPELL_POOL = ALL_WORDS.filter(function(w){
+  if(w.ko.indexOf(" ") >= 0) return false;
+  var n = 0;
+  decomposeWord(w.ko).forEach(function(g){ n += g.length; });
+  return n >= 3 && n <= 9;
+});
+var spell = { list:[], i:0, score:0, word:null, groups:[], target:[], built:[], tileEls:[] };
+$("btnSpellStart").addEventListener("click", function(){
+  spell.list = shuffle(SPELL_POOL).slice(0,5);
+  spell.i = 0; spell.score = 0;
+  $("spellIntro").classList.add("hidden");
+  $("spellPlay").classList.remove("hidden");
+  renderSpell();
+});
+function renderSpell(){
+  var w = spell.list[spell.i];
+  spell.word = w;
+  spell.groups = decomposeWord(w.ko);
+  spell.target = [];
+  spell.groups.forEach(function(g){ g.forEach(function(j){ spell.target.push(j); }); });
+  spell.built = [];
+  $("spellBar").style.width = (spell.i/spell.list.length*100)+"%";
+  $("spellStep").textContent = "第 "+(spell.i+1)+" 個單字 / 共 "+spell.list.length+" 個";
+  $("spellZh").textContent = w.zh;
+  $("spellRom").textContent = w.rom;
+  $("spellSora").textContent = w.sora ? "空耳："+w.sora : "";
+  $("spellFb").className = "feedback"; $("spellFb").innerHTML = "";
+  $("btnSpellNext").classList.add("hidden");
+  $("btnSpellCheck").disabled = true;
+  var targetChars = {};
+  spell.target.forEach(function(j){ targetChars[j.ch] = true; });
+  var cand = [];
+  JAMO_CHO.forEach(function(c, i){ if(!targetChars[c]) cand.push({type:"cho", idx:i, ch:c, rom:JAMO_CHO_ROM[i]}); });
+  JAMO_JUNG.forEach(function(c, i){ if(!targetChars[c]) cand.push({type:"jung", idx:i, ch:c, rom:JAMO_JUNG_ROM[i]}); });
+  var tiles = shuffle(spell.target.concat(shuffle(cand).slice(0,3)));
+  var box = $("spellTiles"); box.innerHTML = ""; spell.tileEls = [];
+  tiles.forEach(function(j){
+    var b = document.createElement("button");
+    b.className = "jtile";
+    b.innerHTML = '<span class="jt-ch">'+esc(j.ch)+'</span><span class="jt-rom">'+esc(j.rom)+'</span>';
+    b.addEventListener("click", function(){
+      if(b.classList.contains("used")) return;
+      if(spell.built.length >= spell.target.length) return;
+      b.classList.add("used");
+      spell.built.push({j:j, el:b});
+      renderSpellBuild();
+    });
+    box.appendChild(b); spell.tileEls.push(b);
+  });
+  renderSpellBuild();
+}
+function renderSpellBuild(){
+  var out = "", p = 0;
+  spell.groups.forEach(function(g){
+    var items = spell.built.slice(p, p + g.length); p += g.length;
+    if(items.length === 0){ out += "＿"; return; }
+    if(items.length >= 2 && items[0].j.type === "cho" && items[1].j.type === "jung"){
+      var jongIdx = (items.length >= 3 && items[2].j.type === "jong") ? items[2].j.idx : 0;
+      out += sylChar(items[0].j.idx, items[1].j.idx, jongIdx);
+      if(items.length >= 3 && items[2].j.type !== "jong") out += items[2].j.ch;
+    } else {
+      items.forEach(function(it){ out += it.j.ch; });
+    }
+  });
+  $("spellBuilt").textContent = out;
+  $("spellBuiltRom").textContent = spell.built.map(function(it){ return it.j.rom; }).join(" · ");
+  $("btnSpellCheck").disabled = spell.built.length !== spell.target.length;
+}
+$("btnSpellBack").addEventListener("click", function(){
+  var last = spell.built.pop();
+  if(last) last.el.classList.remove("used");
+  renderSpellBuild();
+});
+$("btnSpellSpeak").addEventListener("click", function(){ if(spell.word) speak(spell.word.ko, null, null); });
+$("btnSpellCheck").addEventListener("click", function(){
+  var mine = spell.built.map(function(it){ return it.j.ch; }).join("");
+  var ans = spell.target.map(function(j){ return j.ch; }).join("");
+  var fb = $("spellFb");
+  spell.tileEls.forEach(function(el){ el.classList.add("used"); });
+  $("btnSpellCheck").disabled = true;
+  if(mine === ans){
+    spell.score++;
+    fb.className = "feedback show good";
+    fb.innerHTML = "<b>拼對了！</b>「"+esc(spell.word.ko)+"」（"+esc(spell.word.rom)+"）就是"+esc(spell.word.zh)+(spell.word.sora?"，空耳是「"+esc(spell.word.sora)+"」":"")+"。";
+    teacherReact("happy");
+  } else {
+    var bd = spell.groups.map(function(g){
+      return g.map(function(j){ return j.ch+"("+j.rom+")"; }).join(" + ");
+    }).join("、");
+    fb.className = "feedback show bad";
+    fb.innerHTML = "<b>差一點點！</b>正確拼法是「"+esc(spell.word.ko)+"」："+esc(bd)+"。記住這個拼法，下次就會了。";
+  }
+  speak(spell.word.ko, null, null);
+  $("btnSpellNext").classList.remove("hidden");
+  $("btnSpellNext").textContent = spell.i === spell.list.length-1 ? "看成績" : "下一個單字";
+});
+$("btnSpellNext").addEventListener("click", function(){
+  spell.i++;
+  if(spell.i >= spell.list.length){
+    $("spellPlay").classList.add("hidden");
+    $("spellIntro").classList.remove("hidden");
+    addRecord("spell", "拼字練習", spell.score, spell.list.length, "拼對 "+spell.score+" 個單字");
+    showFinish("拼字練習完成", spell.score+" / "+spell.list.length, spell.score >= 4 ? "太厲害了！你已經會自己拼韓文單字了。" : "很好喔，多拼幾次，字母的位置就記住了。");
+    maybePopQuiz();
+  } else renderSpell();
+});
+
+/* ================= 手寫練習 ================= */
+var WRITE_CHO_ITEMS = JAMO_CHO.map(function(c, i){
+  var ex = sylChar(i, 0, 0);
+  var exRom = i === 11 ? "a" : JAMO_CHO_ROM[i] + "a";
+  return { ch:c, rom:JAMO_CHO_ROM[i], hint:"子音，例字 "+ex+"（"+exRom+"）", speak:ex };
+});
+var WRITE_JUNG_ITEMS = JAMO_JUNG.map(function(c, i){
+  var ex = sylChar(11, i, 0);
+  return { ch:c, rom:JAMO_JUNG_ROM[i], hint:"母音，例字 "+ex+"（"+JAMO_JUNG_ROM[i]+"）", speak:ex };
+});
+var WRITE_SYL_ITEMS = [
+  {ch:"한", rom:"han", hint:"한국（韓國）的 한", speak:"한"},
+  {ch:"국", rom:"guk", hint:"한국（韓國）的 국", speak:"국"},
+  {ch:"어", rom:"eo", hint:"한국어（韓文）的 어", speak:"어"},
+  {ch:"김", rom:"gim", hint:"김치（泡菜）的 김", speak:"김"},
+  {ch:"치", rom:"chi", hint:"김치（泡菜）的 치", speak:"치"},
+  {ch:"밥", rom:"bap", hint:"밥 就是飯", speak:"밥"},
+  {ch:"물", rom:"mul", hint:"물 就是水", speak:"물"},
+  {ch:"사", rom:"sa", hint:"감사합니다（謝謝）的 사", speak:"사"},
+  {ch:"랑", rom:"rang", hint:"사랑（愛）的 랑", speak:"랑"},
+  {ch:"지", rom:"ji", hint:"지도（地圖）的 지", speak:"지"},
+  {ch:"도", rom:"do", hint:"지도（地圖）的 도", speak:"도"},
+  {ch:"공", rom:"gong", hint:"공항（機場）的 공", speak:"공"},
+  {ch:"항", rom:"hang", hint:"공항（機場）的 항", speak:"항"},
+  {ch:"호", rom:"ho", hint:"호텔（飯店）的 호", speak:"호"},
+  {ch:"텔", rom:"tel", hint:"호텔（飯店）的 텔", speak:"텔"}
+];
+var WRITE_MODES = {
+  jung:{ name:"母音", items:WRITE_JUNG_ITEMS },
+  cho:{ name:"子音", items:WRITE_CHO_ITEMS },
+  syl:{ name:"音節", items:WRITE_SYL_ITEMS }
+};
+var write = { mode:"jung", idx:0, done:{}, strokes:[], cur:null };
+function writeItems(){ return WRITE_MODES[write.mode].items; }
+function writeDoneCount(){
+  var items = writeItems(), n = 0;
+  for(var i=0;i<items.length;i++){ if(write.done[write.mode+":"+i]) n++; }
+  return n;
+}
+function renderWrite(){
+  var items = writeItems();
+  var item = items[write.idx];
+  $("writeRef").textContent = item.ch;
+  $("writeRom").textContent = item.rom;
+  $("writeHint").textContent = item.hint + "。照著下面的淡字，用手指慢慢描寫。";
+  $("writeProg").textContent = "已完成 " + writeDoneCount() + " / " + items.length;
+  $("btnWriteFinish").disabled = writeDoneCount() === 0;
+  drawPad();
+}
+var wctx = $("writeCanvas").getContext("2d");
+function drawPad(){
+  var cv = $("writeCanvas");
+  var W = cv.width, H = cv.height;
+  wctx.clearRect(0, 0, W, H);
+  wctx.strokeStyle = "rgba(255,107,157,.28)"; wctx.lineWidth = 2; wctx.setLineDash([12, 9]);
+  wctx.beginPath();
+  wctx.moveTo(W/2, 12); wctx.lineTo(W/2, H-12);
+  wctx.moveTo(12, H/2); wctx.lineTo(W-12, H/2);
+  wctx.stroke();
+  wctx.setLineDash([]);
+  var item = writeItems()[write.idx];
+  wctx.fillStyle = "rgba(255,107,157,.15)";
+  wctx.font = "900 400px 'Apple SD Gothic Neo','Noto Sans TC','PingFang TC',sans-serif";
+  wctx.textAlign = "center"; wctx.textBaseline = "middle";
+  wctx.fillText(item.ch, W/2, H/2 + 14);
+  var ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#43303E";
+  wctx.strokeStyle = ink; wctx.lineWidth = 16; wctx.lineCap = "round"; wctx.lineJoin = "round";
+  write.strokes.forEach(function(st){
+    wctx.beginPath();
+    st.forEach(function(pt, i){ if(i === 0) wctx.moveTo(pt.x, pt.y); else wctx.lineTo(pt.x, pt.y); });
+    if(st.length === 1) wctx.lineTo(st[0].x + 0.1, st[0].y + 0.1);
+    wctx.stroke();
+  });
+}
+function padPos(ev){
+  var cv = $("writeCanvas"), r = cv.getBoundingClientRect();
+  return { x:(ev.clientX - r.left) * cv.width / r.width, y:(ev.clientY - r.top) * cv.height / r.height };
+}
+(function(){
+  var cv = $("writeCanvas");
+  cv.addEventListener("pointerdown", function(ev){
+    ev.preventDefault();
+    try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+    write.cur = [padPos(ev)];
+    write.strokes.push(write.cur);
+    drawPad();
+  });
+  cv.addEventListener("pointermove", function(ev){
+    if(!write.cur) return;
+    ev.preventDefault();
+    write.cur.push(padPos(ev));
+    drawPad();
+  });
+  function endStroke(){ write.cur = null; }
+  cv.addEventListener("pointerup", endStroke);
+  cv.addEventListener("pointercancel", endStroke);
+})();
+$("btnWriteClear").addEventListener("click", function(){ write.strokes = []; drawPad(); });
+$("btnWriteUndo").addEventListener("click", function(){ write.strokes.pop(); drawPad(); });
+$("btnWriteSpeak").addEventListener("click", function(){ speak(writeItems()[write.idx].speak, null, null); });
+$("btnWritePrev").addEventListener("click", function(){
+  var n = writeItems().length;
+  write.idx = (write.idx - 1 + n) % n; write.strokes = []; renderWrite();
+});
+$("btnWriteNext").addEventListener("click", function(){
+  var n = writeItems().length;
+  write.idx = (write.idx + 1) % n; write.strokes = []; renderWrite();
+});
+$("btnWriteDone").addEventListener("click", function(){
+  if(write.strokes.length === 0){ toast("先在下面的格子裡寫寫看，再按完成喔"); return; }
+  var item = writeItems()[write.idx];
+  write.done[write.mode+":"+write.idx] = true;
+  teacherReact("happy");
+  toast("寫得很好！「"+item.ch+"」（"+item.rom+"）完成了");
+  if(write.idx < writeItems().length - 1) write.idx++;
+  write.strokes = [];
+  renderWrite();
+});
+$("btnWriteFinish").addEventListener("click", function(){
+  var n = writeDoneCount(), total = writeItems().length;
+  addRecord("write", "手寫練習 · " + WRITE_MODES[write.mode].name, n, total, "描寫完成 " + n + " 個字");
+  showFinish("手寫練習完成", n + " 字", "你親手寫了 " + n + " 個韓文字，手指記住的形狀最不會忘。");
+  maybePopQuiz();
+});
+document.querySelectorAll("#writeTabs .wtab").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll("#writeTabs .wtab").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    write.mode = b.getAttribute("data-wmode");
+    write.idx = 0; write.strokes = [];
+    renderWrite();
+  });
+});
+
+/* ================= 字母對照表 ================= */
+function renderCharts(){
+  var cc = $("chartCho"); cc.innerHTML = "";
+  JAMO_CHO.forEach(function(c, i){
+    var b = document.createElement("button"); b.className = "jcell";
+    b.innerHTML = "<b>"+esc(c)+"</b><span>"+esc(JAMO_CHO_ROM[i])+"</span>";
+    b.addEventListener("click", function(){ speak(sylChar(i, 0, 0), null, null); });
+    cc.appendChild(b);
+  });
+  var cj = $("chartJung"); cj.innerHTML = "";
+  JAMO_JUNG.forEach(function(c, i){
+    var b = document.createElement("button"); b.className = "jcell";
+    b.innerHTML = "<b>"+esc(c)+"</b><span>"+esc(JAMO_JUNG_ROM[i])+"</span>";
+    b.addEventListener("click", function(){ speak(sylChar(11, i, 0), null, null); });
+    cj.appendChild(b);
+  });
+}
+renderCharts();
+renderWrite();
 </script>
 </body>
 </html>
