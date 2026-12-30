@@ -116,7 +116,7 @@ function getText(url,headers){
 }
 async function getJson(url,headers){return JSON.parse(await getText(url,headers))}
 // ---- end native fetch bridge ----
-function stripFare(s){return String(s||'').split(/[；;]/).filter(x=>!/機車|重機/.test(x)).join('；')}
+function stripFare(s){return String(s||'').split(/[；;，,]/).map(x=>x.trim()).filter(x=>x&&!/機車|重機/.test(x)).join('；').replace(/(?<!元)(\d+)\s*\/\s*時/g,'$1元/小時').replace(/(?<!元)(\d+)\s*\/\s*月/g,'$1元/月')}
 function motoOnly(s){s=String(s||'');return /機車/.test(s)&&!/小車|小型車|汽車/.test(s)}
 // ---- 資料：同源 data-meta.json＋data-*.json（GitHub Actions 定時抓政府開放資料，避開 CORS）----
 let DATA=null, dataUpdated='';

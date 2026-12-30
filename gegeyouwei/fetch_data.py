@@ -24,7 +24,14 @@ def fetch(url, timeout=60, opener=None, headers=None):
         return r.read()
 
 def strip_fare(s):
-    return "；".join(x for x in re.split(r"[；;]", str(s or "")) if not re.search(r"機車|重機", x))
+    # 各縣市分隔符不同：台北/新北用；或, 桃園用，(例:小型車-臨停:100/時，機車-臨停:50/時)
+    # 只切；會讓整串因含機車被刪光，費率變空 -> 前端顯示依現場公告
+    parts = [x.strip() for x in re.split(r"[；;，,]", str(s or "")) if x.strip()]
+    kept = [x for x in parts if not re.search(r"機車|重機", x)]
+    out = "；".join(kept)
+    out = re.sub(r"(?<!元)(\d+)\s*/\s*時", r"\1元/小時", out)
+    out = re.sub(r"(?<!元)(\d+)\s*/\s*月", r"\1元/月", out)
+    return out
 
 def moto_only(s):
     s = str(s or "")
