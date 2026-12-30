@@ -10,7 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "data.json")
+OUT = os.path.join(HERE, "data-meta.json")
+CHUNKS = 6
 UA = {"User-Agent": "Mozilla/5.0 (compatible; GeGeYouWei/1.0; +https://lin122491.github.io/gegeyouwei/)"}
 TZ = timezone(timedelta(hours=8))
 
@@ -179,7 +180,11 @@ def taoyuan():
 def main():
     old = {}
     if os.path.exists(OUT):
-        try: old = json.load(open(OUT, encoding="utf-8"))
+        try:
+            old = json.load(open(OUT, encoding="utf-8"))
+            old["cells"] = []
+            for i in range(old.get("chunks", 0)):
+                old["cells"].extend(json.load(open(os.path.join(HERE, f"data-{i}.json"), encoding="utf-8")))
         except Exception: old = {}
     old_cells = old.get("cells", []); old_lots = old.get("lots", []); old_segs = old.get("segments", [])
     if "roads" in old:  # decode table format back to plain rows
@@ -224,12 +229,19 @@ def main():
     data = {"updated": datetime.now(TZ).strftime("%Y-%m-%d %H:%M"), "status": status,
             "roads": roads, "fares": fares, "hours": hours, "cities": cities,
             "cells": enc_cells, "lots": enc_lots, "segments": segs}
+    # 分塊寫出：單檔太大無法經 API 推送，前端平行抓取後合併
+    per = (len(enc_cells) + CHUNKS - 1) // CHUNKS
+    for i in range(CHUNKS):
+        part = enc_cells[i*per:(i+1)*per]
+        with open(os.path.join(HERE, f"data-{i}.json"), "w", encoding="utf-8") as f:
+            json.dump(part, f, ensure_ascii=False, separators=(",", ":"))
+    meta = {k: data[k] for k in ("updated", "status", "roads", "fares", "hours", "cities", "lots", "segments")}
+    meta["chunks"] = CHUNKS
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
-    print("OK", status, "cells", len(cells), "lots", len(lots), "segs", len(segs),
-          "bytes", os.path.getsize(OUT))
+    print("OK", status, "cells", len(cells), "lots", len(lots), "segs", len(segs))
 
 if __name__ == "__main__":
     main()

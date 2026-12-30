@@ -118,11 +118,13 @@ async function getJson(url,headers){return JSON.parse(await getText(url,headers)
 // ---- end native fetch bridge ----
 function stripFare(s){return String(s||'').split(/[；;]/).filter(x=>!/機車|重機/.test(x)).join('；')}
 function motoOnly(s){s=String(s||'');return /機車/.test(s)&&!/小車|小型車|汽車/.test(s)}
-// ---- 資料：同源 data.json（GitHub Actions 定時抓政府開放資料，避開 CORS）----
+// ---- 資料：同源 data-meta.json＋data-*.json（GitHub Actions 定時抓政府開放資料，避開 CORS）----
 let DATA=null, dataUpdated='';
 async function loadData(){
- const j=await getJson('data.json?t='+Math.floor(Date.now()/60000));
- DATA=j; dataUpdated=j.updated||'';
+ const t=Math.floor(Date.now()/60000);
+ const meta=await getJson('data-meta.json?t='+t);
+ const parts=await Promise.all(Array.from({length:meta.chunks},(_,i)=>getJson('data-'+i+'.json?t='+t)));
+ meta.cells=parts.flat(); DATA=meta; dataUpdated=meta.updated||'';
 }
 function applyData(){
  cells=[];lots=[];
