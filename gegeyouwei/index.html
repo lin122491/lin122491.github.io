@@ -9,9 +9,13 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:sans-serif;background:#0a2540;color:#123}
 #map{position:fixed;inset:0;z-index:1}
-.top{position:fixed;top:12px;left:12px;right:12px;z-index:5;background:linear-gradient(135deg,#0a2540,#103a63);color:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.top h1{font-size:19px;margin:0}.top .sub{font-size:13px;opacity:.9;margin-top:4px}
-.big{font-size:26px;font-weight:800;color:#34d399}
+.top{position:fixed;top:10px;left:10px;right:10px;z-index:5;background:linear-gradient(135deg,#0a2540,#103a63);color:#fff;border-radius:16px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.top h1{font-size:17px;margin:0}.top .sub{font-size:12px;opacity:.92;margin-top:2px;line-height:1.35}
+.big{font-size:20px;font-weight:800;color:#34d399}
+.topHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#topToggle{flex:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px}
+#topToggle:active{transform:scale(.95)}
+.topBody{display:none}.top.open .topBody{display:block}
 .legend{display:flex;gap:12px;font-size:12px;margin-top:6px;flex-wrap:wrap}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0a2540;color:#cfe3f5;display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
 .nav button{flex:1;background:none;border:0;color:inherit;font-size:13px;padding:6px 0;border-radius:14px}.nav button.on{background:#103a63;color:#34d399;font-weight:700}
@@ -24,7 +28,7 @@
 #navBar{position:fixed;top:12px;left:12px;right:12px;z-index:7;background:#0a2540;color:#fff;border-radius:20px;padding:16px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #navBar .ins{font-size:22px;font-weight:800}#navBar .rem{color:#34d399;margin-top:4px}
 input{width:100%;padding:12px;border:1px solid #cbd9e6;border-radius:14px;font-size:16px}
-#bigP{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;border:2px solid #34d399;background:#10b981;color:#fff;font-size:22px;font-weight:900;vertical-align:-10px;margin-right:8px;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.5)}
+#bigP{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;border:2px solid #34d399;background:#10b981;color:#fff;font-size:19px;font-weight:900;vertical-align:-8px;margin-right:7px;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.5)}
 #bigP:active{transform:scale(.94)}
 .cardP{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:#10b981;color:#fff;font-size:24px;font-weight:900;cursor:pointer;flex:none;box-shadow:0 4px 12px rgba(16,185,129,.45)}
 .cardP:active{transform:scale(.94)}
@@ -32,7 +36,7 @@ input{width:100%;padding:12px;border:1px solid #cbd9e6;border-radius:14px;font-s
 .small{font-size:12px;color:#5b7186}.free{color:#059669;font-weight:700}
 .badge{display:inline-block;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;vertical-align:2px}
 .b-free{background:#10b981}.b-occ{background:#ef4444}.b-hand{background:#3b82f6}.b-unk{background:#9ca3af}
-#locBar{position:fixed;left:12px;right:12px;top:262px;z-index:6;background:#fff3cd;border:1px solid #f59e0b;color:#7c4a03;border-radius:16px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+#locBar{position:fixed;left:12px;right:12px;top:118px;z-index:6;background:#fff3cd;border:1px solid #f59e0b;color:#7c4a03;border-radius:16px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 #locBar .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .meWrap{position:relative;width:44px;height:44px}
 .meArrow{position:absolute;left:50%;top:50%;width:0;height:0;margin:-22px 0 0 -11px;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid rgba(37,99,235,.9);filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));transform-origin:50% 22px}
@@ -40,8 +44,9 @@ input{width:100%;padding:12px;border:1px solid #cbd9e6;border-radius:14px;font-s
 .carIcon{cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.carIcon:active{transform:scale(.9)} .fchip{background:#e6eef5;color:#0a2540;border:0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}.fchip.on{background:#10b981;color:#fff} .rchip{background:rgba(255,255,255,.14);color:#cfe3f5;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700}.rchip.on{background:#34d399;color:#06281c;border-color:#34d399}.rangeRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;font-size:13px} .zoomBtns{position:fixed;right:14px;bottom:158px;z-index:5;display:flex;flex-direction:column;gap:8px}.zoomBtns button{width:52px;height:52px;border-radius:50%;border:0;background:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.3)} .closeX{float:right;background:#e6eef5;border:0;border-radius:50%;width:32px;height:32px;font-size:16px} .chip{background:#0a2540;color:#fff;border:0;border-radius:999px;padding:8px 13px;font-size:13px}
 </style></head><body>
 <div id="map"></div>
-<div class="top" id="topCard"><h1><button id="bigP" title="查看附近車位清單">P</button>格格有位</h1>
-<div class="sub">路邊停車找車位 · <span id="rangeLabel">1 公里內</span>空位可停 <span class="big" id="freeCount">—</span> 格 · <span id="upd">定位中…</span></div>
+<div class="top" id="topCard"><div class="topHead"><h1><button id="bigP" title="查看附近車位清單">P</button>格格有位</h1><button id="topToggle" aria-expanded="false" aria-controls="topBody" onclick="toggleTop()">展開 ▾</button></div>
+<div class="sub"><span id="rangeLabel">1 公里內</span>空位可停 <span class="big" id="freeCount">—</span> 格 · <span id="upd">定位中…</span></div>
+<div class="topBody" id="topBody">
 <div class="legend" id="legend"></div>
 <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
 <button class="fchip on" data-f="all" onclick="setFilter('all')">全部</button>
@@ -54,7 +59,7 @@ input{width:100%;padding:12px;border:1px solid #cbd9e6;border-radius:14px;font-s
 <button class="rchip" data-r="1000" onclick="setRadius(1000)">1 公里</button>
 <button class="rchip" data-r="2000" onclick="setRadius(2000)">2 公里</button>
 <button class="rchip" data-r="3000" onclick="setRadius(3000)">3 公里</button>
-<button class="rchip" data-r="5000" onclick="setRadius(5000)">5 公里</button></div></div>
+<button class="rchip" data-r="5000" onclick="setRadius(5000)">5 公里</button></div></div></div>
 <div id="navBar"><div class="ins" id="navIns">導航中</div><div class="rem" id="navRem"></div>
 <div style="margin-top:10px;display:flex;gap:8px"><button class="btn2" id="voiceBtn">🔊 語音開</button><button class="btn" id="stopNav">結束導航</button></div></div>
 <div id="locBar"><b id="locMsg">定位中…</b><div class="btns">
@@ -259,7 +264,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
   <div class="row"><b>隱私</b>：無帳號、無廣告、無分析追蹤，開發者沒有伺服器、不保存你的資料。車位資料是預先抓好的公開資料，查詢時你的座標不會傳給政府服務；導航時起訖座標傳給 OSRM，搜尋地點時關鍵字傳給 Nominatim，載入地圖圖磚時 OpenStreetMap 伺服器會看到你的 IP 與圖磚範圍；「我的停車」只存在這台裝置的瀏覽器，清除瀏覽資料即刪除。不給定位權限也能搜尋地點或點地圖使用。完整隱私權政策見公開頁面連結。</div>
   <div class="row"><b>意見回饋</b>：哪裡不好用、資料不準、想支援哪個縣市，寫下來複製後貼到 Threads 貼文留言給我，我會看並改進。<textarea id="fbText" rows="3" style="width:100%;margin-top:8px" placeholder="例：懷寧街那格顯示空位但實際有車／希望支援台中"></textarea><button class="btn" style="margin-top:8px" onclick="copyFeedback()">📋 複製回饋內容</button><div class="small" id="fbMsg"></div></div>
   <div class="row"><b>著作權</b>：© 2026 格格有位開發者。本 App 之名稱、介面設計、圖示與程式碼均受著作權保護，保留所有權利；未經授權請勿仿冒、抄襲、重製或冒用名稱上架。停車資料與地圖資料之權利歸原提供者所有（見上方資料來源與授權）。</div>
-  <div class="row small">格格有位｜路邊停車找車位 網頁版 v1.10</div>
+  <div class="row small">格格有位｜路邊停車找車位 網頁版 v1.11</div>
   <div class="row">查桃園路邊收費路段：<input id="segQ" placeholder="輸入路名，如 中華路"><button class="btn" style="margin-top:8px" onclick="searchSeg(document.getElementById('segQ').value)">查詢</button></div>
   <div class="row">找地點附近車位：<input id="placeQ" placeholder="輸入路名或地標，如 中華路"><button class="btn" style="margin-top:8px" onclick="searchPlace(document.getElementById('placeQ').value)">搜尋並跳過去</button></div>
   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" onclick="refresh()">立即更新資料</button>
@@ -420,6 +425,8 @@ else if(navigator.geolocation){
     {enableHighAccuracy:true,timeout:20000,maximumAge:0});
   retryLocate();
 }else{ locFail('這支手機不支援定位，請選地點。'); refresh(); }
+function toggleTop(force){const card=$('topCard'),btn=$('topToggle');const open=(typeof force==='boolean')?force:!card.classList.contains('open');card.classList.toggle('open',open);btn.textContent=open?'收合 ▴':'展開 ▾';btn.setAttribute('aria-expanded',open?'true':'false');try{localStorage.setItem('topOpen',open?'1':'0')}catch(e){}const lb=$('locBar');if(lb)lb.style.top=open?'262px':'118px';}
+try{if(localStorage.getItem('topOpen')==='1')toggleTop(true)}catch(e){}
 syncRadiusChips();
 $('legend').innerHTML=[['#10b981','空位可停'],['#ef4444','已停車'],['#3b82f6','身障空位'],['#9ca3af','狀態未知']].map(x=>`<span style="display:inline-flex;align-items:center;gap:3px">${carSvg(x[0],18)}${x[1]}</span>`).join('')+'<span>只顯示汽車格</span>';
 $('zoomIn').onclick=()=>map.zoomIn();
