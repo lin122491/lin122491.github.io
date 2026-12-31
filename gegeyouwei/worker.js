@@ -89,8 +89,8 @@ seen.add(key);cells.push([round(p.lat,6),round(p.lon,
 "").includes("小車身障")&&!(p.payex||"").includes("小車一般")?
 1:0,name.replace(/[（(]含機車[）)]|含機車/g,""),String(p.parkId||
 ""),SF(p.payex),p.servicetime||"",p.deviceUpdateTime||
-"","臺北市",]);}};if(!cells.length)throw new Error("taipei cells empty pts="+
-pts.length+" "+diag+" errors="+(getErrors[0]||"none (GetParks ok but 0 in radius)"));
+"","臺北市",]);}};if(!cells.length&&getErrors.length)throw new Error("taipei cells empty pts="+
+pts.length+" "+diag+" errors="+getErrors[0]);
 return cells;};async function DT(){const out={time:
 TN()};try{const{tok,cookie,diag}=await TS();out.session=
 diag;const r=await fetch("https://itaipeiparking.pma.gov.taipei/w1/GetParks/121.55/25.04/car/5",
@@ -140,7 +140,7 @@ cells.push([round(lat,6),round(lng,6),row[ix.parkingstatus]===
 "身心障礙")?1:0,row[ix.roadname]||"",row[ix.cellid]||"",
 [row[ix.pay],row[ix.paycash]].filter(Boolean).join(
 " "),((row[ix.day]||"")+" "+(row[ix.hour]||"")).trim(
-),"","新北市",]);};if(!cells.length)throw new Error("ntpc cells empty in radius");
+),"","新北市",]);};
 return cells;};async function NL(center,rM){const[
 infoR,avR]=await Promise.all([FU("https://data.ntpc.gov.tw/api/datasets/B1464EF0-9C7C-4A6"+
 "F-ABF7-6BDF32847E68/json?page=0&size=3000"),FU("https://data.ntpc.gov.tw/api/datasets/E09B35A5-A738-48C"+
@@ -196,7 +196,7 @@ center.lng<=121.45;const jobs=[];if(nearTaipei){jobs.push(
 jobs.push(["ntpc_cells","cells",()=>NC(center,rM)]);
 jobs.push(["ntpc_lots","lots",()=>NL(center,rM)]);
 };if(nearTaoyuan)jobs.push(["taoyuan_lots","lots",
-()=>YL(center,rM)]);jobs.push(["taoyuan_segments",
+()=>YL(center,rM)]);if(nearTaoyuan)jobs.push(["taoyuan_segments",
 "segments",()=>YS()]);const results=new Array(jobs.length);
 const tpIdx=jobs.findIndex(([name])=>name==="taipei_cells");
 if(tpIdx>=0){try{results[tpIdx]={status:"fulfilled",
@@ -236,7 +236,7 @@ JSON.stringify({error:"origin not allowed"}),{status:
 if(url.pathname==="/health")return new Response(JSON.stringify(
 {ok:true,service:"gegeyouwei-data",time:TN()}),{headers:
 {"Content-Type":"application/json",...cors}});if(url.pathname===
-"/debug-taipei")return new Response(JSON.stringify(
+"/debug-taipei"&&origin&&AO.has(origin))return new Response(JSON.stringify(
 await DT()),{headers:{"Content-Type":"application/json",
 ...cors}});if(url.pathname!=="/data")return new Response(
 JSON.stringify({error:"not found",endpoints:["/health",
@@ -259,7 +259,7 @@ headers:h});};try{const data=await BD({lat,lng},rM);
 const body=JSON.stringify(data);const headers={"Content-Type":
 "application/json; charset=utf-8","Cache-Control":
 `public, max-age=${CT}, s-maxage=${CT}`,"X-Cache":
-"MISS",...cors,};ctx.waitUntil(cache.put(cacheKey,
+"MISS",...cors,};if(!Object.values(data.status).some(v=>String(v).startsWith("error")))ctx.waitUntil(cache.put(cacheKey,
 new Response(body,{headers})));return new Response(
 body,{headers});}catch(e){return new Response(JSON.stringify(
 {error:String(e&&e.message||e)}),{status:502,headers:
