@@ -28,11 +28,11 @@ function corsHeaders(origin) {
   };
 }
 
-async function fetchUp(url, headers) {
+async function fetchUp(url, headers, opts) {
   const r = await fetch(url, {
     headers: { "User-Agent": UA, ...(headers || {}) },
-    signal: AbortSignal.timeout(15000),
-    cf: { cacheTtl: CACHE_TTL, cacheEverything: true },
+    signal: AbortSignal.timeout((opts && opts.timeout) || 15000),
+    cf: opts && opts.noCache ? { cacheTtl: 0, cacheEverything: false } : { cacheTtl: CACHE_TTL, cacheEverything: true },
   });
   if (!r.ok) throw new Error("HTTP " + r.status + " " + url.slice(0, 80));
   return r;
@@ -86,7 +86,7 @@ function twd97(x, y) {
 
 // ---- 台北逐格：先拿 cookie＋CSRF token，再網格多點查 GetParks（type 5=路邊格）----
 async function taipeiCells(center, radiusM) {
-  const home = await fetchUp("https://itaipeiparking.pma.gov.taipei/");
+  const home = await fetchUp("https://itaipeiparking.pma.gov.taipei/", null, { noCache: true });
   const html = await home.text();
   const tok = (html.match(/__RequestVerificationToken[^>]*value="([^"]+)"/) || [])[1];
   if (!tok) throw new Error("taipei token not found");
@@ -97,7 +97,7 @@ async function taipeiCells(center, radiusM) {
   const cookie = setCookies.map((c) => c.split(";")[0]).join("; ");
 
   // 網格點：間距約 1.2km 起跳，點數封頂 36（免費版子請求 50，留給其他來源）
-  let stepLat = 0.011, stepLng = 0.013, pts = [];
+  let stepLat = radiusM <= 1300 ? 1 : 0.018, stepLng = radiusM <= 1300 ? 1 : 0.021, pts = [];
   for (let iter = 0; iter < 8; iter++) {
     pts = [];
     const nLat = Math.ceil(radiusM / 110540 / stepLat) + 1;
@@ -107,20 +107,22 @@ async function taipeiCells(center, radiusM) {
         const lat = center.lat + i * stepLat, lng = center.lng + j * stepLng;
         if (distM(center.lat, center.lng, lat, lng) <= radiusM + 1000) pts.push([lat, lng]);
       }
-    if (pts.length <= 36) break;
+    if (pts.length <= 16) break;
     stepLat *= 1.15; stepLng *= 1.15;
   }
 
-  const cells = [], seen = new Set();
+  const cells = [], seen = new Set(); const getErrors = [];
   const get = async ([lat, lng]) => {
     try {
       const r = await fetchUp(
         `https://itaipeiparking.pma.gov.taipei/w1/GetParks/${round(lng, 4)}/${round(lat, 4)}/car/5`,
-        { "X-CSRF-TOKEN": tok, Referer: "https://itaipeiparking.pma.gov.taipei/", ...(cookie ? { Cookie: cookie } : {}) }
+        { "X-CSRF-TOKEN": tok, Referer: "https://itaipeiparking.pma.gov.taipei/", ...(cookie ? { Cookie: cookie } : {}) }, { noCache: true }
       );
       const j = await r.json();
-      return Array.isArray(j) ? j : [];
-    } catch {
+      if (!Array.isArray(j)) throw new Error("taipei GetParks non-array: " + JSON.stringify(j).slice(0, 120));
+      return j;
+    } catch (e) {
+      getErrors.push(String(e && e.message || e).slice(0, 120));
       return [];
     }
   };
@@ -144,7 +146,7 @@ async function taipeiCells(center, radiusM) {
         ]);
       }
   }
-  if (!cells.length) throw new Error("taipei cells empty");
+  if (!cells.length) throw new Error("taipei cells empty pts=" + pts.length + " errors=" + (getErrors[0] || "none"));
   return cells;
 }
 

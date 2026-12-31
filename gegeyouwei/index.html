@@ -89,12 +89,14 @@ function statusLabel(c){return c.status==='free'?(c.hand?'身障空位':'空位�
 function statusBadge(c){const cls=c.status==='free'?(c.hand?'b-hand':'b-free'):c.status==='occ'?'b-occ':'b-unk';return `<span class="badge ${cls}">${statusLabel(c)}</span>`}
 function setFilter(f){filterMode=f;document.querySelectorAll('.fchip[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));draw()}
 let freeTotal=null;
+// Cloudflare Worker 資料代理（部署後填入，例如 https://gegeyouwei-data.你的帳號.workers.dev；空字串=只用 GitHub 資料）
+const WORKER_URL='https://gegeyouwei-data.call911224.workers.dev';
 let radiusM=(()=>{try{const v=+localStorage.getItem('radiusM');return [500,1000,2000,3000,5000].includes(v)?v:1000}catch(e){return 1000}})();
 function radiusLabel(){return radiusM>=1000?(radiusM/1000)+' 公里':radiusM+' 公尺'}
 function syncRadiusChips(){document.querySelectorAll('.rchip').forEach(b=>b.classList.toggle('on',+b.dataset.r===radiusM));const el=$('rangeLabel');if(el)el.textContent=radiusLabel()+'內'}
 function setRadius(m){radiusM=Math.min(5000,Math.max(500,m));try{localStorage.setItem('radiusM',radiusM)}catch(e){}syncRadiusChips();
  const z=radiusM<=500?17:radiusM<=1000?16:radiusM<=2000?15:radiusM<=3000?14:13;map.setView([me.lat,me.lng],z);
- if(typeof DATA!=='undefined'&&DATA){applyData();freeTotal=cells.filter(c=>c.status==='free'&&!c.hand).length;cells.sort((a,b)=>a.d-b.d);cells=cells.slice(0,700);lots.sort((a,b)=>a.d-b.d);lots=lots.slice(0,30);draw()}
+ if(typeof DATA!=='undefined'&&DATA&&!WORKER_URL){applyData();freeTotal=cells.filter(c=>c.status==='free'&&!c.hand).length;cells.sort((a,b)=>a.d-b.d);cells=cells.slice(0,700);lots.sort((a,b)=>a.d-b.d);lots=lots.slice(0,30);draw()}
  else refresh()}
 let me={lat:25.0425,lng:121.5520}, cells=[], lots=[], layer=L.layerGroup(), routeLayer=null, nav=null, voice=true, lastSpoken="";
 const map=L.map('map',{zoomControl:false}).setView([me.lat,me.lng],16);
@@ -137,9 +139,22 @@ async function getJson(url,headers){return JSON.parse(await getText(url,headers)
 // ---- end native fetch bridge ----
 function stripFare(s){return String(s||'').split(/[；;，,]/).map(x=>x.trim()).filter(x=>x&&!/機車|重機/.test(x)).join('；').replace(/(?<!元)(\d+)\s*\/\s*時/g,'$1元/小時').replace(/(?<!元)(\d+)\s*\/\s*月/g,'$1元/月')}
 function motoOnly(s){s=String(s||'');return /機車/.test(s)&&!/小車|小型車|汽車/.test(s)}
-// ---- 資料：同源 data-meta.json＋data-*.json（GitHub Actions 定時抓政府開放資料，避開 CORS）----
+// ---- 資料：優先 Cloudflare Worker 即時代理（邊緣快取60秒），失敗退回同源 data-meta.json＋data-*.json ----
 let DATA=null, dataUpdated='';
 async function loadData(){
+ if(WORKER_URL){
+  try{
+   const d=await getJson(WORKER_URL.replace(/\/$/,'')+'/data?lat='+me.lat+'&lng='+me.lng+'&radius='+radiusM);
+   if(d&&Array.isArray(d.cells)&&Array.isArray(d.lots)){
+    const cellErr=d.status&&Object.entries(d.status).some(([k,v])=>k.endsWith('_cells')&&String(v).startsWith('error'));
+    if(cellErr){try{const t=Math.floor(Date.now()/60000);const meta=await getJson('data-meta.json?t='+t);const parts=await Promise.all(Array.from({length:meta.chunks},(_,i)=>getJson('data-'+i+'.json?t='+t)));
+     const fares=meta.fares.slice(),cities=meta.cities.slice();const fi=v=>{let i=fares.indexOf(v);if(i<0){i=fares.length;fares.push(v)}return i};const ci=v=>{let i=cities.indexOf(v);if(i<0){i=cities.length;cities.push(v)}return i};
+     DATA={updated:d.updated,status:d.status,roads:meta.roads,fares,hours:meta.hours,cities,cells:parts.flat(),lots:d.lots.map(l=>[l[0],l[1],l[2],l[3],l[4],fi(d.fares[l[5]]),l[6],ci(d.cities[l[7]])]),segments:d.segments};
+     dataUpdated=(d.updated||'')+'（逐格備援 '+(meta.updated||'')+'）';return}catch(e){console.log('逐格備援失敗',e)}}
+    DATA=d;dataUpdated=d.updated||'';return}
+   throw new Error('worker bad payload');
+  }catch(e){console.log('Worker 抓不到，退回 GitHub 資料',e)}
+ }
  const t=Math.floor(Date.now()/60000);
  const meta=await getJson('data-meta.json?t='+t);
  const parts=await Promise.all(Array.from({length:meta.chunks},(_,i)=>getJson('data-'+i+'.json?t='+t)));
