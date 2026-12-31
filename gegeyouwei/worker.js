@@ -32,10 +32,33 @@ async function fetchUp(url, headers, opts) {
   const r = await fetch(url, {
     headers: { "User-Agent": UA, ...(headers || {}) },
     signal: AbortSignal.timeout((opts && opts.timeout) || 15000),
-    cf: opts && opts.noCache ? { cacheTtl: 0, cacheEverything: false } : { cacheTtl: CACHE_TTL, cacheEverything: true },
+    // noCache 只關 cacheEverything；cacheTtl:0 在 Workers 語意不明，曾疑似讓
+    // 台北首頁 token 與 cookie 配對失效，拿掉
+    cf: opts && opts.noCache ? { cacheEverything: false } : { cacheTtl: CACHE_TTL, cacheEverything: true },
   });
-  if (!r.ok) throw new Error("HTTP " + r.status + " " + url.slice(0, 80));
+  if (!r.ok) {
+    const body = await r.text().catch(() => "");
+    throw new Error("HTTP " + r.status + " " + url.slice(0, 60) + " " + body.slice(0, 80).replace(/\s+/g, " "));
+  }
   return r;
+}
+
+// Workers 的 Headers 與瀏覽器不同：多個 Set-Cookie 要用 headers.getAll("Set-Cookie")
+// （Cloudflare 官方文件），getSetCookie() 在 Workers 不保證存在，
+// headers.get("set-cookie") 只拿得到第一個。依序嘗試三種。
+function readSetCookies(headers) {
+  try {
+    if (typeof headers.getAll === "function") {
+      const all = headers.getAll("Set-Cookie");
+      if (all && all.length) return all;
+    }
+  } catch (e) { /* getAll 對非 Set-Cookie 會 throw，這裡已限定 */ }
+  if (typeof headers.getSetCookie === "function") {
+    const all = headers.getSetCookie();
+    if (all && all.length) return all;
+  }
+  const one = headers.get("set-cookie");
+  return one ? [one] : [];
 }
 
 const stripFare = (s) =>
@@ -85,16 +108,45 @@ function twd97(x, y) {
 }
 
 // ---- 台北逐格：先拿 cookie＋CSRF token，再網格多點查 GetParks（type 5=路邊格）----
-async function taipeiCells(center, radiusM) {
-  const home = await fetchUp("https://itaipeiparking.pma.gov.taipei/", null, { noCache: true });
+// 本機直測（2026-12-31）：同 UA/token/cookie 打 GetParks 回 280 筆，
+// 只帶 .AspNetCore.Antiforgery cookie 也通；缺 cookie 或缺 token 回 HTTP 400。
+// Worker 上 empty 的可能原因：Set-Cookie 讀法（見 readSetCookies）、
+// 與新北大 CSV 平行解析搶 CPU 導致逾時、或台北站擋 Cloudflare 出口 IP。
+// 對策：getAll 讀 cookie、整段重試 3 次（每次換新 token/cookie）、
+// buildData 先跑台北再跑其他來源、逾時拉長、錯誤訊息帶診斷資訊。
+async function taipeiSession() {
+  const home = await fetchUp("https://itaipeiparking.pma.gov.taipei/",
+    { Accept: "text/html", "Accept-Language": "zh-TW,zh;q=0.9" },
+    { noCache: true, timeout: 25000 });
   const html = await home.text();
   const tok = (html.match(/__RequestVerificationToken[^>]*value="([^"]+)"/) || [])[1];
-  if (!tok) throw new Error("taipei token not found");
-  const setCookies =
-    typeof home.headers.getSetCookie === "function"
-      ? home.headers.getSetCookie()
-      : [home.headers.get("set-cookie")].filter(Boolean);
+  const setCookies = readSetCookies(home.headers);
   const cookie = setCookies.map((c) => c.split(";")[0]).join("; ");
+  return {
+    tok, cookie,
+    diag: "home=" + home.status + " htmlLen=" + html.length + " tok=" + (tok ? "y" : "n") +
+      " cookies=[" + setCookies.map((c) => c.split("=")[0]).join(",") + "]",
+  };
+}
+
+async function taipeiCells(center, radiusM) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await taipeiCellsOnce(center, radiusM);
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 3) await new Promise((res) => setTimeout(res, 400 * attempt));
+    }
+  }
+  throw new Error("taipei cells empty after 3 attempts: " +
+    String(lastErr && lastErr.message || lastErr).slice(0, 220));
+}
+
+async function taipeiCellsOnce(center, radiusM) {
+  const { tok, cookie, diag } = await taipeiSession();
+  if (!tok) throw new Error("taipei token not found " + diag);
+  if (!cookie) throw new Error("taipei cookie missing " + diag);
 
   // 網格點：間距約 1.2km 起跳，點數封頂 36（免費版子請求 50，留給其他來源）
   let stepLat = radiusM <= 1300 ? 1 : 0.018, stepLng = radiusM <= 1300 ? 1 : 0.021, pts = [];
@@ -116,7 +168,11 @@ async function taipeiCells(center, radiusM) {
     try {
       const r = await fetchUp(
         `https://itaipeiparking.pma.gov.taipei/w1/GetParks/${round(lng, 4)}/${round(lat, 4)}/car/5`,
-        { "X-CSRF-TOKEN": tok, Referer: "https://itaipeiparking.pma.gov.taipei/", ...(cookie ? { Cookie: cookie } : {}) }, { noCache: true }
+        { "X-CSRF-TOKEN": tok, Referer: "https://itaipeiparking.pma.gov.taipei/", Cookie: cookie,
+          "X-Requested-With": "XMLHttpRequest",
+          Accept: "application/json, text/javascript, */*; q=0.01",
+          "Accept-Language": "zh-TW,zh;q=0.9" },
+        { noCache: true, timeout: 25000 }
       );
       const j = await r.json();
       if (!Array.isArray(j)) throw new Error("taipei GetParks non-array: " + JSON.stringify(j).slice(0, 120));
@@ -146,8 +202,30 @@ async function taipeiCells(center, radiusM) {
         ]);
       }
   }
-  if (!cells.length) throw new Error("taipei cells empty pts=" + pts.length + " errors=" + (getErrors[0] || "none"));
+  if (!cells.length) throw new Error("taipei cells empty pts=" + pts.length + " " + diag +
+    " errors=" + (getErrors[0] || "none (GetParks ok but 0 in radius)"));
   return cells;
+}
+
+// 診斷端點 /debug-taipei：只回狀態與 cookie 名稱（不回值），確認 Worker 出口打不打得到台北站
+async function debugTaipei() {
+  const out = { time: taipeiNow() };
+  try {
+    const { tok, cookie, diag } = await taipeiSession();
+    out.session = diag;
+    const r = await fetch("https://itaipeiparking.pma.gov.taipei/w1/GetParks/121.55/25.04/car/5", {
+      headers: { "User-Agent": UA, "X-CSRF-TOKEN": tok || "", Referer: "https://itaipeiparking.pma.gov.taipei/",
+        Cookie: cookie, "X-Requested-With": "XMLHttpRequest", Accept: "application/json" },
+      signal: AbortSignal.timeout(25000),
+      cf: { cacheEverything: false },
+    });
+    const t = await r.text();
+    out.getParks = { status: r.status, len: t.length, head: t.slice(0, 120).replace(/\s+/g, " ") };
+    try { const j = JSON.parse(t); out.getParks.rows = Array.isArray(j) ? j.length : typeof j; } catch (e) { /* 非 JSON */ }
+  } catch (e) {
+    out.error = String(e && e.message || e).slice(0, 220);
+  }
+  return out;
 }
 
 // ---- 台北停車場 ----
@@ -305,7 +383,17 @@ async function buildData(center, radiusM) {
   if (nearTaoyuan) jobs.push(["taoyuan_lots", "lots", () => taoyuanLots(center, radiusM)]);
   jobs.push(["taoyuan_segments", "segments", () => taoyuanSegments()]);
 
-  const results = await Promise.allSettled(jobs.map(([, , fn]) => fn()));
+  // 台北逐格先單獨跑完再平行其他來源：新北逐格 CSV 解析很吃 CPU，
+  // 平行時曾疑似拖到台北 GetParks 逾時/被擠掉
+  const results = new Array(jobs.length);
+  const tpIdx = jobs.findIndex(([name]) => name === "taipei_cells");
+  if (tpIdx >= 0) {
+    try { results[tpIdx] = { status: "fulfilled", value: await jobs[tpIdx][2]() }; }
+    catch (e) { results[tpIdx] = { status: "rejected", reason: e }; }
+  }
+  const rest = jobs.map((job, i) => [job, i]).filter(([, i]) => i !== tpIdx);
+  const restResults = await Promise.allSettled(rest.map(([[, , fn]]) => fn()));
+  rest.forEach(([, i], k) => { results[i] = restResults[k]; });
   const cells = [], lots = [], status = {};
   let segments = [], okCount = 0;
   results.forEach((res, i) => {
@@ -359,6 +447,10 @@ export default {
 
     if (url.pathname === "/health")
       return new Response(JSON.stringify({ ok: true, service: "gegeyouwei-data", time: taipeiNow() }),
+        { headers: { "Content-Type": "application/json", ...cors } });
+
+    if (url.pathname === "/debug-taipei")
+      return new Response(JSON.stringify(await debugTaipei()),
         { headers: { "Content-Type": "application/json", ...cors } });
 
     if (url.pathname !== "/data")
